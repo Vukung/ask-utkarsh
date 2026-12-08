@@ -11,11 +11,14 @@ It is clearly labelled as an AI assistant, speaks about Utkarsh in the third per
 - Redirects salary, notice period and offer questions to email, and declines anything unrelated to Utkarsh's professional background
 - Falls back to a resume and email message if the model is busy or rate limited
 - Matches the portfolio's look (Geist fonts, same palette) and follows the visitor's light or dark setting
+- `/embed` is a compact version of the chat for the portfolio's iframe panel. Only the portfolio's addresses can embed it
 
 ## Architecture
 
 ```
-Browser (Next.js page)
+Browser
+   /         full-page chat
+   /embed    compact chat inside the portfolio's iframe
    |
    |  POST /api/chat  { messages: [...last 10 turns] }
    |  <- plain text, streamed
@@ -37,13 +40,15 @@ backend/
   scripts/           runs the question table against the real model
   tests/             Pytest, Groq mocked
 frontend/
-  app/               layout, page, global styles
+  app/               layout, full page, /embed, global styles
   components/        Header, Chat, Markdown, BusyNotice, Icons
   lib/site.ts        links, starter questions, limits
 vercel.json          two services and routing
 ```
 
 ## Design choices
+
+**Embedding limited to the portfolio.** [`frontend/next.config.ts`](frontend/next.config.ts) sends a `Content-Security-Policy: frame-ancestors` header. Every page sends `frame-ancestors 'none'`, so no other site can frame it, which prevents clickjacking. `/embed` overrides that and allows only the portfolio's three addresses: vukung.me, its vercel.app address and utkarshs.is-a.dev. The older `X-Frame-Options` header is not used, because it cannot allow a list of sites. The chat and its API share one origin, so the iframe needs no CORS setup.
 
 **The whole profile goes in the system prompt, with no RAG.** The rules and profile together are about 2,600 tokens. A vector database would add moving parts and could miss facts on retrieval, while the entire profile fits easily in the model's 131K context. Every answer can draw on every fact.
 

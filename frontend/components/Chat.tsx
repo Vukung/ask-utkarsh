@@ -29,7 +29,13 @@ type Problem = "busy" | "invalid" | null;
 const MAX_ASSISTANT_CHARS = 4000;
 const STICK_THRESHOLD_PX = 48;
 
-export default function Chat() {
+type ChatProps = {
+  /** "embed" is the compact layout used inside the portfolio's iframe. */
+  variant?: "full" | "embed";
+};
+
+export default function Chat({ variant = "full" }: ChatProps) {
+  const compact = variant === "embed";
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -205,7 +211,9 @@ export default function Chat() {
           role="log"
           aria-label="Conversation"
           aria-busy={streaming}
-          className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6"
+          className={`mx-auto flex w-full max-w-3xl flex-col ${
+            compact ? "gap-4 px-3 py-4" : "gap-5 px-4 py-6"
+          }`}
         >
           <AssistantBubble>
             <p>{OPENING_LINE}</p>
@@ -273,7 +281,10 @@ export default function Chat() {
       )}
 
       <div className="shrink-0 border-t border-border bg-background">
-        <form onSubmit={onSubmit} className="mx-auto w-full max-w-3xl px-4 pt-3">
+        <form
+          onSubmit={onSubmit}
+          className={`mx-auto w-full max-w-3xl ${compact ? "px-3 pt-2" : "px-4 pt-3"}`}
+        >
           <div className="flex items-end gap-2 rounded-lg border border-border bg-card p-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
             <label htmlFor="question" className="sr-only">
               Ask about Utkarsh
@@ -311,7 +322,11 @@ export default function Chat() {
             )}
           </div>
         </form>
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-3 pt-2 text-xs text-muted-foreground">
+        <div
+          className={`mx-auto flex w-full max-w-3xl items-center justify-between gap-3 text-xs text-muted-foreground ${
+            compact ? "px-3 pb-2 pt-1.5" : "px-4 pb-3 pt-2"
+          }`}
+        >
           <p id="ai-note">AI-generated. Please confirm important details with Utkarsh.</p>
           <div className="flex shrink-0 items-center gap-3">
             {showCounter && (
