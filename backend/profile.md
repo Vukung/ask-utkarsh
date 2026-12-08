@@ -17,7 +17,7 @@ Strongest project to lead with: AI Ads Mapping and Category Classification Syste
 - LinkedIn: https://www.linkedin.com/in/utkarshshirbhate/
 - GitHub: https://github.com/Vukung
 - Portfolio: https://utkarsh-shirbhate-portfolio-website.vercel.app
-- Resume PDF: https://utkarsh-shirbhate-portfolio-website.vercel.app/Utkarsh%20Shirbhate%20Resume.pdf
+- Resume PDF: https://utkarsh-shirbhate-portfolio-website.vercel.app/Utkarsh_Shirbhate_Resume.pdf
 
 ## Experience
 

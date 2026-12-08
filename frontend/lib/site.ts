@@ -2,7 +2,7 @@ export const EMAIL = "UtkarshShirbhate1311@gmail.com";
 
 export const LINKS = {
   resume:
-    "https://utkarsh-shirbhate-portfolio-website.vercel.app/Utkarsh%20Shirbhate%20Resume.pdf",
+    "https://utkarsh-shirbhate-portfolio-website.vercel.app/Utkarsh_Shirbhate_Resume.pdf",
   email: `mailto:${EMAIL}`,
   linkedin: "https://www.linkedin.com/in/utkarshshirbhate/",
   github: "https://github.com/Vukung",

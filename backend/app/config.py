@@ -21,7 +21,7 @@ GROQ_TIMEOUT_SECONDS = 30.0
 EMAIL = "UtkarshShirbhate1311@gmail.com"
 RESUME_URL = (
     "https://utkarsh-shirbhate-portfolio-website.vercel.app/"
-    "Utkarsh%20Shirbhate%20Resume.pdf"
+    "Utkarsh_Shirbhate_Resume.pdf"
 )
 
 
