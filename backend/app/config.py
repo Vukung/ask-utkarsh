@@ -14,8 +14,8 @@ MAX_BODY_BYTES = 32 * 1024
 # Model settings
 TEMPERATURE = 0.2
 # Includes gpt-oss reasoning tokens, so it sits above the ~120 word target.
-MAX_COMPLETION_TOKENS = 800
-REASONING_EFFORT = "low"
+MAX_COMPLETION_TOKENS = 1000
+REASONING_EFFORT = "medium"
 GROQ_TIMEOUT_SECONDS = 30.0
 
 EMAIL = "UtkarshShirbhate1311@gmail.com"

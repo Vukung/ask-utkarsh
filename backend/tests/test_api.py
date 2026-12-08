@@ -229,7 +229,7 @@ def test_model_settings(fake, monkeypatch):
     assert call["model"] == "openai/gpt-oss-120b"
     assert call["temperature"] == pytest.approx(0.2)
     assert call["max_completion_tokens"] == config.MAX_COMPLETION_TOKENS
-    assert call["reasoning_effort"] == "low"
+    assert call["reasoning_effort"] == "medium"
     assert call["include_reasoning"] is False
     assert call["stream"] is True
 

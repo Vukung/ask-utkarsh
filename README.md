@@ -54,7 +54,12 @@ vercel.json          two services and routing
 
 **Groq with `openai/gpt-oss-120b`.** Groq is fast and has a free tier. Groq retired the Llama 3.x models in August 2026 and named gpt-oss-120b as the replacement. It is a production model, and Groq caches repeated prompt prefixes for it automatically. Cached tokens don't count toward Groq's rate limits. The system prompt is identical on every request so it can be cached, though Groq does not guarantee a cache hit. The model can be changed with the `GROQ_MODEL` environment variable.
 
-**Reasoning kept low and hidden.** gpt-oss thinks before it answers. `reasoning_effort="low"` keeps that short, because reasoning tokens count toward the limits. `include_reasoning=False` keeps the reasoning text out of the reply.
+**Medium reasoning, hidden.** gpt-oss thinks before it answers, and those reasoning tokens count toward the limits. A test of 20 answers compared `low` and `medium`:
+- Medium used about 115 reasoning tokens per answer against about 20 for low, about 3% more tokens per question in total.
+- Reply time was about the same.
+- Medium added somewhat fewer details that are not in the profile.
+
+The extra accuracy was worth the small cost. `include_reasoning=False` keeps the reasoning text out of the reply.
 
 **Temperature 0.2.** Answers should be factual and consistent. A low temperature makes the model more likely to repeat numbers exactly as written, such as CGPA 8.98.
 
@@ -86,7 +91,7 @@ It holds back the last 24 characters of the stream until more text arrives, so a
 | Characters per earlier assistant reply | 4,000 | `backend/app/config.py` |
 | Messages sent to the model | last 10, always starting with a user turn | both sides |
 | Request body | 32 KB | `backend/app/main.py` |
-| Reply length | 800 completion tokens, including reasoning | `backend/app/config.py` |
+| Reply length | 1,000 completion tokens, including reasoning | `backend/app/config.py` |
 | Groq timeout | 30 s, no automatic retries | `backend/app/config.py` |
 | Requests per visitor | 15 per 10 minutes per IP (Vercel firewall rule, set up after deploy) | Vercel dashboard |
 
@@ -94,7 +99,7 @@ It holds back the last 24 characters of the stream until more text arrives, so a
 
 Measured with `scripts/ask_questions.py` over 15 real calls (December 2026):
 - The system prompt and profile come to about 2,630 tokens.
-- A single question costs about 2,670 prompt tokens and 125 reply tokens, of which about 12 are reasoning.
+- A single question costs about 2,670 prompt tokens and about 125 reply tokens at low reasoning. Medium reasoning adds about 100 more.
 - A follow-up deep in a conversation costs about 3,500 tokens.
 - Replies take 0.7 to 3 seconds once Groq is warm.
 
