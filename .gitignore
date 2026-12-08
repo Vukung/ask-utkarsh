@@ -1,0 +1,27 @@
+# Secrets: every .env file except the committed template
+.env*
+!.env.example
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Vercel
+.vercel/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Private build instructions, kept local
+BUILD_BRIEF.md
