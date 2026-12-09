@@ -11,7 +11,13 @@ import {
 } from "react";
 
 import BusyNotice from "@/components/BusyNotice";
-import { ArrowDownIcon, PlusIcon, SendIcon, StopIcon } from "@/components/Icons";
+import {
+  ArrowDownIcon,
+  PlusIcon,
+  SendIcon,
+  SparkleIcon,
+  StopIcon,
+} from "@/components/Icons";
 import Markdown from "@/components/Markdown";
 import {
   MAX_HISTORY,
@@ -200,59 +206,89 @@ export default function Chat({ variant = "full" }: ChatProps) {
   const trimmedLength = input.trim().length;
   const showCounter = input.length > MAX_USER_CHARS * 0.8;
 
+  const ring =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
   return (
     <main className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="thin-scrollbar min-h-0 flex-1 overflow-y-auto"
       >
         <div
           role="log"
           aria-label="Conversation"
           aria-busy={streaming}
           className={`mx-auto flex w-full max-w-3xl flex-col ${
-            compact ? "gap-4 px-3 py-4" : "gap-5 px-4 py-6"
+            compact ? "gap-5 px-3 py-4" : "gap-7 px-4 py-8"
           }`}
         >
-          <AssistantBubble>
-            <p>{OPENING_LINE}</p>
-          </AssistantBubble>
-
           {messages.length === 0 && (
-            <div className="flex flex-wrap gap-2" aria-label="Suggested questions">
-              {STARTER_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => void send(q)}
-                  className="rounded-full border border-border px-3 py-1.5 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
+            <section className={compact ? "pt-2" : "pt-6 sm:pt-14"}>
+              <h2
+                className={`gemini-gradient-text w-fit font-medium tracking-tight ${
+                  compact ? "text-2xl" : "text-4xl sm:text-5xl"
+                }`}
+              >
+                Hi there
+              </h2>
+              <p
+                className={`mt-2 font-medium text-muted-foreground ${
+                  compact ? "text-base" : "text-2xl sm:text-3xl"
+                }`}
+              >
+                {OPENING_LINE}
+              </p>
+
+              <div
+                aria-label="Suggested questions"
+                className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${
+                  compact ? "mt-5" : "mt-10"
+                } ${compact ? "" : "lg:grid-cols-4"}`}
+              >
+                {STARTER_QUESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => void send(q)}
+                    className={`flex items-start justify-between gap-3 rounded-2xl bg-surface text-left text-sm transition-colors hover:bg-surface-hover ${ring} ${
+                      compact ? "px-4 py-3" : "min-h-28 flex-col p-4"
+                    }`}
+                  >
+                    <span>{q}</span>
+                    <SparkleIcon
+                      className={`shrink-0 opacity-80 ${compact ? "size-4" : "size-5 self-end"}`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </section>
           )}
 
           {messages.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="flex justify-end">
-                <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-primary px-3.5 py-2 text-sm text-primary-foreground">
+                <p
+                  className={`max-w-[85%] whitespace-pre-wrap break-words rounded-3xl rounded-tr-md bg-user-bubble px-4 py-2.5 ${
+                    compact ? "text-sm" : "text-[15px]"
+                  }`}
+                >
                   <span className="sr-only">You: </span>
                   {m.content}
                 </p>
               </div>
             ) : (
-              <AssistantBubble key={m.id}>
-                {m.content ? (
-                  <Markdown text={m.content} />
-                ) : (
-                  <TypingDots />
-                )}
+              <AssistantMessage
+                key={m.id}
+                compact={compact}
+                thinking={m.state === "streaming"}
+              >
+                {m.content ? <Markdown text={m.content} /> : <ThinkingText />}
                 {m.state === "stopped" && (
-                  <p className="mt-1 text-xs text-muted-foreground">Stopped</p>
+                  <p className="mt-2 text-xs text-muted-foreground">You stopped this reply</p>
                 )}
-              </AssistantBubble>
+              </AssistantMessage>
             ),
           )}
 
@@ -273,19 +309,19 @@ export default function Chat({ variant = "full" }: ChatProps) {
             setAtBottom(true);
             scrollToBottom(true);
           }}
-          className="absolute bottom-36 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium shadow-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-label="Jump to latest"
+          className={`absolute bottom-32 left-1/2 inline-flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card shadow-md hover:bg-surface ${ring}`}
         >
-          <ArrowDownIcon className="size-3.5" />
-          Jump to latest
+          <ArrowDownIcon className="size-4" />
         </button>
       )}
 
-      <div className="shrink-0 border-t border-border bg-background">
+      <div className="shrink-0 bg-background">
         <form
           onSubmit={onSubmit}
-          className={`mx-auto w-full max-w-3xl ${compact ? "px-3 pt-2" : "px-4 pt-3"}`}
+          className={`mx-auto w-full max-w-3xl ${compact ? "px-3 pt-1" : "px-4 pt-2"}`}
         >
-          <div className="flex items-end gap-2 rounded-lg border border-border bg-card p-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+          <div className="flex items-end gap-2 rounded-[28px] bg-surface py-2 pl-5 pr-2 transition-colors focus-within:bg-surface-hover focus-within:ring-1 focus-within:ring-ring/40">
             <label htmlFor="question" className="sr-only">
               Ask about Utkarsh
             </label>
@@ -299,14 +335,14 @@ export default function Chat({ variant = "full" }: ChatProps) {
               onKeyDown={onKeyDown}
               placeholder="Ask about Utkarsh"
               aria-describedby="ai-note"
-              className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground sm:text-sm"
+              className="thin-scrollbar max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground"
             />
             {streaming ? (
               <button
                 type="button"
                 onClick={stop}
                 aria-label="Stop reply"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-background text-foreground hover:opacity-80 ${ring}`}
               >
                 <StopIcon className="size-4" />
               </button>
@@ -315,63 +351,68 @@ export default function Chat({ variant = "full" }: ChatProps) {
                 type="submit"
                 aria-label="Send question"
                 disabled={trimmedLength === 0}
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40"
+                className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:opacity-90 disabled:bg-transparent disabled:text-muted-foreground disabled:opacity-60 ${ring}`}
               >
-                <SendIcon className="size-4" />
+                <SendIcon className="size-5" />
               </button>
             )}
           </div>
         </form>
         <div
-          className={`mx-auto flex w-full max-w-3xl items-center justify-between gap-3 text-xs text-muted-foreground ${
+          className={`mx-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted-foreground ${
             compact ? "px-3 pb-2 pt-1.5" : "px-4 pb-3 pt-2"
           }`}
         >
           <p id="ai-note">AI-generated. Please confirm important details with Utkarsh.</p>
-          <div className="flex shrink-0 items-center gap-3">
-            {showCounter && (
-              <span aria-live="polite">
-                {input.length}/{MAX_USER_CHARS}
-              </span>
-            )}
-            {messages.length > 0 && (
-              <button
-                type="button"
-                onClick={newChat}
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <PlusIcon className="size-3.5" />
-                New chat
-              </button>
-            )}
-          </div>
+          {showCounter && (
+            <span aria-live="polite">
+              {input.length}/{MAX_USER_CHARS}
+            </span>
+          )}
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={newChat}
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-1 font-medium text-foreground hover:bg-surface ${ring}`}
+            >
+              <PlusIcon className="size-3.5" />
+              New chat
+            </button>
+          )}
         </div>
       </div>
     </main>
   );
 }
 
-function AssistantBubble({ children }: { children: React.ReactNode }) {
+function AssistantMessage({
+  children,
+  compact,
+  thinking,
+}: {
+  children: React.ReactNode;
+  compact: boolean;
+  thinking: boolean;
+}) {
   return (
-    <div className="max-w-[92%] text-sm leading-relaxed">
-      <p className="mb-1 text-xs font-medium text-muted-foreground">AI assistant</p>
-      {children}
+    <div className="flex gap-3 sm:gap-4">
+      <div className="flex size-8 shrink-0 items-center justify-center">
+        <SparkleIcon className={`size-6 ${thinking ? "sparkle-spin" : ""}`} />
+      </div>
+      <div
+        className={`min-w-0 flex-1 pt-1 leading-relaxed ${compact ? "text-sm" : "text-[15px]"}`}
+      >
+        <p className="mb-1 text-xs font-medium text-muted-foreground">AI assistant</p>
+        {children}
+      </div>
     </div>
   );
 }
 
-function TypingDots() {
+function ThinkingText() {
   return (
-    <span className="inline-flex items-center gap-1 py-1" role="status">
-      <span className="sr-only">The assistant is writing a reply</span>
-      {[0, 150, 300].map((delay) => (
-        <span
-          key={delay}
-          aria-hidden
-          className="size-1.5 animate-pulse rounded-full bg-muted-foreground"
-          style={{ animationDelay: `${delay}ms` }}
-        />
-      ))}
-    </span>
+    <p role="status" className="animate-pulse text-muted-foreground">
+      Thinking…
+    </p>
   );
 }

@@ -1,39 +1,44 @@
 @import "tailwindcss";
 
-/* Palette taken from the portfolio site so both feel like one product.
-   Light and dark follow the visitor's system setting, like the portfolio. */
+/* Gemini-inspired palette. Light and dark follow the visitor's system setting. */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #000000;
+  --foreground: #1f1f1f;
   --card: #ffffff;
-  --muted: #f1f2f4;
-  --muted-foreground: #4a5565;
-  --primary: #000000;
+  --surface: #f0f4f9;
+  --surface-hover: #e2e8f0;
+  --user-bubble: #e9eef6;
+  --muted: #f0f4f9;
+  --muted-foreground: #5f6368;
+  --primary: #0b57d0;
   --primary-foreground: #ffffff;
-  --border: #e2e5e9;
-  --ring: #99a1af;
-  --link: #1447e6;
-  --warning-bg: #fef9c2;
-  --warning-fg: #733e0a;
-  --warning-border: #fff085;
+  --border: #dde3ea;
+  --ring: #0b57d0;
+  --link: #0b57d0;
+  --warning-bg: #fef7e0;
+  --warning-fg: #7a4b00;
+  --warning-border: #fdd663;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #000001;
-    --foreground: #ffffff;
-    --card: #020307;
-    --muted: #070b14;
-    --muted-foreground: #aeaeae;
-    --primary: #fafafa;
-    --primary-foreground: #020307;
-    --border: #11161f;
-    --ring: #bebebe;
-    --link: #90c5ff;
-    --warning-bg: #432004;
-    --warning-fg: #fff085;
-    --warning-border: #733e0a;
+    --background: #131314;
+    --foreground: #e3e3e3;
+    --card: #1e1f20;
+    --surface: #1e1f20;
+    --surface-hover: #2a2b2d;
+    --user-bubble: #333537;
+    --muted: #1e1f20;
+    --muted-foreground: #9aa0a6;
+    --primary: #a8c7fa;
+    --primary-foreground: #062e6f;
+    --border: #3c4043;
+    --ring: #a8c7fa;
+    --link: #a8c7fa;
+    --warning-bg: #3a2e05;
+    --warning-fg: #fdd663;
+    --warning-border: #5c4a0b;
   }
 }
 
@@ -41,6 +46,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-user-bubble: var(--user-bubble);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
@@ -59,6 +67,33 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Gemini's blue-purple-rose gradient, used for the greeting text. */
+.gemini-gradient-text {
+  background: linear-gradient(74deg, #4285f4 0%, #9b72cb 45%, #d96570 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+@keyframes sparkle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sparkle-spin {
+  animation: sparkle-spin 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkle-spin {
+    animation: none;
+  }
 }
 
 /* Markdown inside assistant replies */
@@ -85,6 +120,18 @@ body {
 .chat-md strong {
   font-weight: 600;
 }
+.chat-md h1,
+.chat-md h2,
+.chat-md h3 {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.chat-md h1 {
+  font-size: 1.25em;
+}
+.chat-md h2 {
+  font-size: 1.125em;
+}
 .chat-md code {
   font-family: var(--font-geist-mono);
   font-size: 0.9em;
@@ -95,7 +142,7 @@ body {
 .chat-md pre {
   background: var(--muted);
   border-radius: var(--radius);
-  padding: 0.75rem;
+  padding: 0.875rem 1rem;
   overflow-x: auto;
 }
 .chat-md pre code {

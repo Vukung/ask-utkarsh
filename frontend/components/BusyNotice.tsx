@@ -4,7 +4,7 @@ export default function BusyNotice() {
   return (
     <div
       role="alert"
-      className="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg"
+      className="rounded-2xl border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg"
     >
       The assistant is busy right now. You can see{" "}
       <a
